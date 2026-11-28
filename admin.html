@@ -10,6 +10,8 @@
 <label>Prompt ka naam</label><input id="title" maxlength="160" placeholder="Jaise: New Viral Flow AI Prompt">
 <label>Category / AI Tool</label><input id="category" maxlength="80" placeholder="Jaise: Google Flow AI">
 <label>Chhota description (optional)</label><input id="description" maxlength="300" placeholder="Prompt se kya banega?">
+<label>Thumbnail Image URL (optional)</label><input id="thumbnail" type="url" placeholder="https://... image link">
+<label>Demo Video URL (optional)</label><input id="demoVideo" type="url" placeholder="YouTube ya video link">
 <label>Price (₹)</label><input id="price" type="number" min="1" max="100000" value="9">
 <label>Poora Prompt Text</label><textarea id="prompt" maxlength="30000" placeholder="Yahan apna complete prompt paste karein..."></textarea>
 <button id="publishBtn">Publish Prompt</button><button id="logoutBtn" type="button" style="background:#64748b">Logout</button>
@@ -32,14 +34,14 @@ async function refresh(){
 $("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)status(error.message)};
 $("logoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};
 $("publishBtn").onclick=async()=>{
- const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
+ const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),thumbnail_url=$("thumbnail").value.trim(),demo_video_url=$("demoVideo").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
  if(!title||!category||!prompt_text){status("Naam, category aur poora prompt bharna zaroori hai.");return}
  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing...";
  try{
-  const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"create",title,category,description,prompt_text,price}});
+  const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"create",title,category,description,thumbnail_url,demo_video_url,prompt_text,price}});
   if(error||!data?.success)throw new Error(data?.error||error?.message||"Prompt publish nahi hua.");
   status("✓ Prompt publish ho gaya! Ab website par dikhna chahiye.");
-  $("title").value="";$("description").value="";$("prompt").value="";
+  $("title").value="";$("description").value="";$("thumbnail").value="";$("demoVideo").value="";$("prompt").value="";
  }catch(e){status("Error: "+(e.message||"Dobara try karein."))}
  finally{btn.disabled=false;btn.textContent="Publish Prompt"}
 };
