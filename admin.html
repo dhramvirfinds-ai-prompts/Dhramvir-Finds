@@ -10,7 +10,7 @@
 <label>Prompt ka naam</label><input id="title" maxlength="160" placeholder="Jaise: New Viral Flow AI Prompt">
 <label>Category / AI Tool</label><input id="category" maxlength="80" placeholder="Jaise: Google Flow AI">
 <label>Chhota description (optional)</label><input id="description" maxlength="300" placeholder="Prompt se kya banega?">
-<label>Thumbnail Image URL (optional)</label><input id="thumbnail" type="url" placeholder="https://... image link">
+<label>Thumbnail Image Upload (optional)</label><input id="thumbnailFile" type="file" accept="image/*"><p class="muted">JPG, PNG ya WEBP image select karein (maximum 5 MB).</p>
 <label>Demo Video URL (optional)</label><input id="demoVideo" type="url" placeholder="YouTube ya video link">
 <label>Price (₹)</label><input id="price" type="number" min="1" max="100000" value="9">
 <label>Poora Prompt Text</label><textarea id="prompt" maxlength="30000" placeholder="Yahan apna complete prompt paste karein..."></textarea>
@@ -34,14 +34,24 @@ async function refresh(){
 $("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)status(error.message)};
 $("logoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};
 $("publishBtn").onclick=async()=>{
- const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),thumbnail_url=$("thumbnail").value.trim(),demo_video_url=$("demoVideo").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
+ const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),demo_video_url=$("demoVideo").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
  if(!title||!category||!prompt_text){status("Naam, category aur poora prompt bharna zaroori hai.");return}
  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing...";
  try{
+  let thumbnail_url="";
+  const imageFile=$("thumbnailFile").files[0];
+  if(imageFile){
+   if(!imageFile.type.startsWith("image/")||imageFile.size>5*1024*1024)throw new Error("Image 5 MB se chhoti JPG, PNG ya WEBP honi chahiye.");
+   const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+   const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+   const {error:uploadError}=await client.storage.from("prompt-thumbnails").upload(path,imageFile,{upsert:false,contentType:imageFile.type});
+   if(uploadError)throw new Error("Thumbnail upload nahi hua: "+uploadError.message);
+   thumbnail_url=client.storage.from("prompt-thumbnails").getPublicUrl(path).data.publicUrl;
+  }
   const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"create",title,category,description,thumbnail_url,demo_video_url,prompt_text,price}});
   if(error||!data?.success)throw new Error(data?.error||error?.message||"Prompt publish nahi hua.");
   status("✓ Prompt publish ho gaya! Ab website par dikhna chahiye.");
-  $("title").value="";$("description").value="";$("thumbnail").value="";$("demoVideo").value="";$("prompt").value="";
+  $("title").value="";$("description").value="";$("thumbnailFile").value="";$("demoVideo").value="";$("prompt").value="";
  }catch(e){status("Error: "+(e.message||"Dobara try karein."))}
  finally{btn.disabled=false;btn.textContent="Publish Prompt"}
 };
