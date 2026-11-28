@@ -26,8 +26,7 @@ Deno.serve(async (req) => {
     if (action === "list") {
       const { data, error } = await adminDb.from("prompts")
         .select("id,title,category,description,price")
-        .eq("active", true)
-        .order("created_at", { ascending: false });
+        .eq("active", true);
       if (error) {
         console.error("Prompt list error:", error);
         return json({ error: "Prompts abhi load nahi ho paaye." }, 500);
