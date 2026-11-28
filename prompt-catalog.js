@@ -13,10 +13,12 @@
       }
       grid.innerHTML = data.prompts.map(p => `
         <article class="card">
-          <div class="thumb">✨</div>
+          ${p.thumbnail_url ? `<img src="${esc(p.thumbnail_url)}" alt="${esc(p.title)}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px">` : `<div class="thumb">✨</div>`}
+          
           <h3>${esc(p.title)}</h3>
           <p>Works with: ${esc(p.category || "AI Tool")}</p>
           ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+          ${p.demo_video_url ? `<p><a href="${esc(p.demo_video_url)}" target="_blank" rel="noopener noreferrer">▶ Demo Video dekhein</a></p>` : ""}
           <div class="bottom"><b>₹${esc(p.price ?? 9)}</b>
             <button type="button" onclick="unlock(${JSON.stringify(String(p.title))})">Unlock</button>
           </div>
