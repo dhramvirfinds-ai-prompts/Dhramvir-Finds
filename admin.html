@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dhramvir Finds — Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#111827;font-family:Arial,sans-serif;padding:20px}.wrap{max-width:560px;margin:35px auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px #0001}h1{font-size:23px;margin:0 0 8px}p{color:#64748b;font-size:14px;line-height:1.5}label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}input,textarea{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:10px;font:inherit}textarea{min-height:190px;resize:vertical}button{width:100%;border:0;border-radius:11px;background:#111827;color:white;padding:14px;font-size:15px;font-weight:700;margin-top:16px}button:disabled{opacity:.55}#status{margin-top:14px;white-space:pre-wrap;font-size:14px}#form{display:none}.muted{font-size:12px}
+</style></head><body><main class="wrap">
+<h1>🔐 Dhramvir Finds Admin</h1><p>Yahan se naya prompt add karein. Sirf <b>Dhramvirfinds@gmail.com</b> ko publish karne ki permission hai.</p>
+<div id="login"><p>Admin Gmail se login karein:</p><button id="loginBtn">Continue with Google</button></div>
+<div id="form">
+<p id="who"></p>
+<label>Prompt ka naam</label><input id="title" maxlength="160" placeholder="Jaise: New Viral Flow AI Prompt">
+<label>Category / AI Tool</label><input id="category" maxlength="80" placeholder="Jaise: Google Flow AI">
+<label>Chhota description (optional)</label><input id="description" maxlength="300" placeholder="Prompt se kya banega?">
+<label>Price (₹)</label><input id="price" type="number" min="1" max="100000" value="9">
+<label>Poora Prompt Text</label><textarea id="prompt" maxlength="30000" placeholder="Yahan apna complete prompt paste karein..."></textarea>
+<button id="publishBtn">Publish Prompt</button><button id="logoutBtn" type="button" style="background:#64748b">Logout</button>
+</div><div id="status" role="status"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://vtpwmzwnhlukcxoinhug.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mjQng1XKQsKeiuQuEC2SKg_q5Z-ImzS";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const adminEmail="dhramvirfinds@gmail.com";
+const $=id=>document.getElementById(id);
+function status(message){$("status").textContent=message}
+async function refresh(){
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){$("login").style.display="block";$("form").style.display="none";return}
+ if((user.email||"").toLowerCase()!==adminEmail){$("login").style.display="none";$("form").style.display="none";status("Access denied: is Gmail ko Admin permission nahi hai.");return}
+ $("login").style.display="none";$("form").style.display="block";$("who").textContent="Logged in: "+user.email;status("");
+}
+$("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)status(error.message)};
+$("logoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};
+$("publishBtn").onclick=async()=>{
+ const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
+ if(!title||!category||!prompt_text){status("Naam, category aur poora prompt bharna zaroori hai.");return}
+ const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing...";
+ try{
+  const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"create",title,category,description,prompt_text,price}});
+  if(error||!data?.success)throw new Error(data?.error||error?.message||"Prompt publish nahi hua.");
+  status("✓ Prompt publish ho gaya! Ab website par dikhna chahiye.");
+  $("title").value="";$("description").value="";$("prompt").value="";
+ }catch(e){status("Error: "+(e.message||"Dobara try karein."))}
+ finally{btn.disabled=false;btn.textContent="Publish Prompt"}
+};
+client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
+refresh();
+</script></body></html>
