@@ -26,7 +26,7 @@ function status(message){$("status").textContent=message}
 async function refresh(){
  const {data:{user}}=await client.auth.getUser();
  if(!user){$("login").style.display="block";$("form").style.display="none";return}
- if((user.email||"").toLowerCase()!==adminEmail){$("login").style.display="none";$("form").style.display="none";status("Access denied: is Gmail ko Admin permission nahi hai.");return}
+ if((user.email||"").toLowerCase()!==adminEmail){$("login").style.display="block";$("form").style.display="none";status("Google se login Gmail: "+(user.email||"email nahi mila")+"\nYeh Admin Gmail se alag hai. Neeche Logout karke sahi Gmail se login karein.");$("login").innerHTML='<p>Galat Gmail se login hai. Pehle Logout karein:</p><button id="wrongLogoutBtn">Logout</button><button id="loginBtn">Continue with Google</button>';$("wrongLogoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};$("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href,prompt:"select_account"}});if(error)status(error.message)};return}
  $("login").style.display="none";$("form").style.display="block";$("who").textContent="Logged in: "+user.email;status("");
 }
 $("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)status(error.message)};
