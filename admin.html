@@ -52,7 +52,12 @@ $("publishBtn").onclick=async()=>{
   if(error||!data?.success)throw new Error(data?.error||error?.message||"Prompt publish nahi hua.");
   status("✓ Prompt publish ho gaya! Ab website par dikhna chahiye.");
   $("title").value="";$("description").value="";$("thumbnailFile").value="";$("demoVideo").value="";$("prompt").value="";
- }catch(e){status("Error: "+(e.message||"Dobara try karein."))}
+ }catch(e){
+  let detail=e?.message||"Unknown error";
+  try{if(e?.context){const body=await e.context.clone().text();if(body)detail+=" | Server: "+body.slice(0,1200)}}catch(_){}
+  console.error("Prompt publish diagnostic:",e);
+  status("Error: "+detail);
+ }
  finally{btn.disabled=false;btn.textContent="Publish Prompt"}
 };
 client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
