@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
     if (action === "list") {
       const { data, error } = await adminDb.from("prompts")
-        .select("id,title,category,description,price")
+        .select("id,title,category,description,price,thumbnail_url,demo_video_url")
         .eq("active", true);
       if (error) {
         console.error("Prompt list error:", error);
@@ -53,6 +53,10 @@ Deno.serve(async (req) => {
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const category = typeof body.category === "string" ? body.category.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    const thumbnailUrl = typeof body.thumbnail_url === "string" ? body.thumbnail_url.trim() : "";
+    const demoVideoUrl = typeof body.demo_video_url === "string" ? body.demo_video_url.trim() : "";
+    if (thumbnailUrl && (!/^https:\/\//i.test(thumbnailUrl) || thumbnailUrl.length > 2000)) return json({ error: "Thumbnail URL https:// se shuru hona chahiye." }, 400);
+    if (demoVideoUrl && (!/^https:\/\//i.test(demoVideoUrl) || demoVideoUrl.length > 2000)) return json({ error: "Demo video URL https:// se shuru hona chahiye." }, 400);
     const promptText = typeof body.prompt_text === "string" ? body.prompt_text.trim() : "";
     const price = Number(body.price ?? 9);
     if (!title || title.length > 160) return json({ error: "Prompt ka naam 1-160 characters ka hona chahiye." }, 400);
@@ -61,7 +65,7 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(price) || price < 1 || price > 100000) return json({ error: "Price 1 se 100000 rupaye ke beech hona chahiye." }, 400);
 
     const { data: prompt, error: insertError } = await adminDb.from("prompts")
-      .insert({ title, category, description: description || null, price, active: true })
+      .insert({ title, category, description: description || null, thumbnail_url: thumbnailUrl || null, demo_video_url: demoVideoUrl || null, price, active: true })
       .select("id,title,category,description,price")
       .single();
     if (insertError || !prompt) {
