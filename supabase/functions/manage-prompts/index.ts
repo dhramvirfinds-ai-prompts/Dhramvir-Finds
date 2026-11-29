@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     if (action !== "create") return json({ error: "Invalid action." }, 400);
 
     const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.replace(/^Bearer\\s+/i, "");
+    const token = authHeader.replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Admin login zaroori hai." }, 401);
     const authClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: `Bearer ${token}` } },
