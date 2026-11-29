@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(price) || price < 1 || price > 100000) return json({ error: "Price 1 se 100000 rupaye ke beech hona chahiye." }, 400);
 
     const { data: prompt, error: insertError } = await adminDb.from("prompts")
-      .insert({ title, category, description: description || null, thumbnail_url: thumbnailUrl || null, demo_video_url: demoVideoUrl || null, price, active: true })
+      .insert({ title, ai: category, category, description: description || null, thumbnail_url: thumbnailUrl || null, demo_video_url: demoVideoUrl || null, price, active: true })
       .select("id,title,category,description,price")
       .single();
     if (insertError || !prompt) {
