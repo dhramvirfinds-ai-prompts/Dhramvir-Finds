@@ -2883,7 +2883,7 @@ document.addEventListener(
   }
 
   window.unlock = async function (promptTitle) {
-    const button = [...document.querySelectorAll('button[onclick]')].find(b => b.getAttribute("onclick") === `unlock('${String(promptTitle).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')`);
+    const button = [...document.querySelectorAll('button[data-prompt-title]')].find(b => b.getAttribute("data-prompt-title") === String(promptTitle));
     if (button) { button.disabled = true; button.dataset.oldText = button.textContent; button.textContent = "Please wait..."; }
     try {
       if (!window.supabase || typeof supabaseClient === "undefined") throw new Error("Supabase connection nahi mil raha.");
