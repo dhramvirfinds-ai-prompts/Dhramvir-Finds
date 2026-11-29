@@ -20,7 +20,7 @@
           ${p.description ? `<p>${esc(p.description)}</p>` : ""}
           ${p.demo_video_url ? `<p><a href="${esc(p.demo_video_url)}" target="_blank" rel="noopener noreferrer">▶ Demo Video dekhein</a></p>` : ""}
           <div class="bottom"><b>₹${esc(p.price ?? 9)}</b>
-            <button type="button" onclick="unlock(${JSON.stringify(String(p.title))})">Unlock</button>
+            <button type="button" data-prompt-title="${esc(p.title)}">Unlock</button>
           </div>
         </article>`).join("");
     } catch (error) {
@@ -28,6 +28,20 @@
       grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:24px">Prompts load nahi ho paaye. Thodi der baad page refresh karein.</p>';
     }
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadPromptCatalog);
-  else loadPromptCatalog();
+  function attachUnlockHandler() {
+    const grid = document.getElementById("df-prompt-grid");
+    if (!grid || grid.dataset.unlockHandlerAttached === "true") return;
+    grid.dataset.unlockHandlerAttached = "true";
+    grid.addEventListener("click", function (event) {
+      const button = event.target.closest("button[data-prompt-title]");
+      if (!button) return;
+      if (typeof window.unlock !== "function") {
+        alert("Please page refresh karke dobara try karein.");
+        return;
+      }
+      window.unlock(button.getAttribute("data-prompt-title"));
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { attachUnlockHandler(); loadPromptCatalog(); });
+  else { attachUnlockHandler(); loadPromptCatalog(); }
 })();
