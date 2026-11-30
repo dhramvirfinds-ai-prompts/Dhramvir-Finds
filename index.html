@@ -1311,6 +1311,23 @@ document.addEventListener(
 
     }
 
+    async function copyPromptText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(String(text || ""));
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = String(text || "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      if (!copied) throw new Error("Clipboard copy failed");
+    }
+
 
 
     /* =================================
@@ -2582,14 +2599,30 @@ document.addEventListener(
         if (contentError) console.error("Prompt content load error:", contentError);
         const contentMap = new Map((contents || []).map(c => [c.prompt_id, c.prompt_text]));
         const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-        contentBody.innerHTML = purchases.map(p => `
+        const unlockedTexts = purchases.map(p => contentMap.get(p.prompt_id) || "");
+        contentBody.innerHTML = purchases.map((p, i) => `
           <div class="df-help-card">
             <h3>${esc(p.prompts?.title || "AI Prompt")}</h3>
             <p>${esc(p.prompts?.category || "Prompt")}</p>
             <p><b>Amount:</b> ${esc(p.currency || "INR")} ${esc(p.amount)}</p>
             <span class="df-status-badge">Payment verified</span>
-            <pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px">${esc(contentMap.get(p.prompt_id) || "Prompt content abhi add nahi hua hai. Support se sampark karein.")}</pre>
+            <pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px">${esc(unlockedTexts[i] || "Prompt content abhi add nahi hua hai. Support se sampark karein.")}</pre>
+            ${unlockedTexts[i] ? `<button type="button" class="df-copy-button" data-copy-prompt-index="${i}">📋 Copy Prompt</button><p class="df-copy-message" data-copy-message-index="${i}" aria-live="polite"></p>` : ""}
           </div>`).join("");
+        contentBody.querySelectorAll("[data-copy-prompt-index]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const i = Number(button.getAttribute("data-copy-prompt-index"));
+            const message = contentBody.querySelector(`[data-copy-message-index="${i}"]`);
+            try {
+              await copyPromptText(unlockedTexts[i]);
+              button.textContent = "✓ Copied!";
+              if (message) message.textContent = "Prompt copied. Ab ise apne AI tool mein paste karein.";
+            } catch (copyError) {
+              console.error("Prompt copy failed:", copyError);
+              if (message) message.textContent = "Copy nahi hua. Prompt ko long-press karke copy karein.";
+            }
+          });
+        });
       });
     }
 
@@ -2864,21 +2897,49 @@ document.addEventListener(
     });
   }
 
+  async function dfCopyPrompt(text, button, message) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(String(text || ""));
+      } else {
+        const area = document.createElement("textarea");
+        area.value = String(text || "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        const copied = document.execCommand("copy");
+        area.remove();
+        if (!copied) throw new Error("Clipboard copy failed");
+      }
+      if (button) button.textContent = "✓ Copied!";
+      if (message) message.textContent = "Prompt copied. Ab ise apne AI tool mein paste karein.";
+    } catch (error) {
+      console.error("Prompt copy failed:", error);
+      if (message) message.textContent = "Copy nahi hua. Prompt ko long-press karke copy karein.";
+    }
+  }
+
   function showPrompt(title, promptText, note) {
     document.getElementById("df-unlock-status-modal")?.remove();
     const overlay = document.createElement("div");
     overlay.id = "df-unlock-status-modal";
     overlay.className = "df-profile-overlay";
     overlay.style.display = "flex";
+    const hasPrompt = Boolean(promptText);
     overlay.innerHTML = `
       <div class="df-profile-box" role="dialog" aria-modal="true" aria-labelledby="df-unlock-title">
         <button type="button" class="df-profile-close" aria-label="Close">×</button>
         <h2 id="df-unlock-title" class="df-profile-name">🔓 ${dfEscape(title)}</h2>
         <p>${dfEscape(note || "Payment verified. Your prompt is unlocked.")}</p>
         <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;padding:12px;border-radius:10px;background:rgba(127,127,127,.12)">${dfEscape(promptText || "Prompt content abhi available nahi hai. Support se sampark karein.")}</pre>
+        ${hasPrompt ? '<button type="button" id="df-copy-unlocked-prompt" class="df-copy-button">📋 Copy Prompt</button><p id="df-copy-unlocked-message" class="df-copy-message" aria-live="polite"></p>' : ""}
       </div>`;
     document.body.appendChild(overlay);
-    overlay.querySelector("button").addEventListener("click", () => overlay.remove());
+    overlay.querySelector(".df-profile-close").addEventListener("click", () => overlay.remove());
+    const copyButton = overlay.querySelector("#df-copy-unlocked-prompt");
+    if (copyButton) copyButton.addEventListener("click", () => dfCopyPrompt(promptText, copyButton, overlay.querySelector("#df-copy-unlocked-message")));
     overlay.addEventListener("click", e => { if (e.target === overlay) overlay.remove(); });
   }
 
