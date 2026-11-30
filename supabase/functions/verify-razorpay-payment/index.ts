@@ -84,26 +84,34 @@ Deno.serve(async (req) => {
     }
 
     const basic = btoa(`${razorpayKeyId}:${razorpaySecret}`);
-    const paymentResponse = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
-      headers: { "Authorization": `Basic ${basic}` },
-    });
-    const payment = await paymentResponse.json();
-    if (!paymentResponse.ok || payment.order_id !== orderId) {
-      return json({ error: "Could not confirm this payment with Razorpay. Please check My Purchases or contact support; do not pay again." }, 502);
+    let payment: any = null;
+    let paymentResponse: Response | null = null;
+
+    // Razorpay can briefly report "authorized" immediately after checkout.
+    // Recheck for capture before leaving the purchase pending.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      paymentResponse = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+        headers: { "Authorization": `Basic ${basic}` },
+      });
+      payment = await paymentResponse.json();
+      if (!paymentResponse.ok || payment.order_id !== orderId) {
+        console.error("Razorpay payment lookup failed:", paymentResponse.status, payment?.error?.code || "unknown");
+        return json({ error: "Could not confirm this payment with Razorpay. Please check My Purchases or contact support; do not pay again." }, 502);
+      }
+      if (payment.status === "captured" || payment.status !== "authorized") break;
+      if (attempt < 5) await new Promise((resolve) => setTimeout(resolve, 1200));
     }
 
     const expectedPaise = Number(purchase.amount) * 100;
     if (payment.amount !== expectedPaise || payment.currency !== "INR") {
       return json({ error: "The payment amount does not match this purchase. Please contact support." }, 400);
     }
-    if (!["captured", "authorized"].includes(payment.status)) {
-      return json({ error: "Razorpay has not confirmed a successful payment yet. Please check My Purchases before retrying." }, 409);
+    if (payment.status !== "captured") {
+      console.warn("Razorpay payment is not captured yet:", payment.status);
+      return json({ error: "Payment is not captured yet. Please wait a moment, then check My Purchases. Do not pay again." }, 409);
     }
 
     if (purchase.status !== "paid" && purchase.status !== "completed") {
-      if (payment.status !== "captured") {
-        return json({ error: "Payment is authorized but not captured yet. Please wait and check My Purchases." }, 409);
-      }
       const { error: updateError } = await admin
         .from("purchases")
         .update({ status: "paid", razorpay_payment_id: paymentId })
