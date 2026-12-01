@@ -1141,6 +1141,26 @@ const supabaseClient =
     SUPABASE_PUBLISHABLE_KEY
   );
 
+// Load the background image selected by the admin.
+(async function loadSiteBackground() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("site_settings")
+      .select("setting_value")
+      .eq("setting_key", "background_image_url")
+      .maybeSingle();
+    if (error || !data?.setting_value) return;
+    const imageUrl = new URL(data.setting_value);
+    if (imageUrl.protocol !== "https:") return;
+    document.documentElement.style.setProperty(
+      "--df-site-background",
+      "url(" + JSON.stringify(imageUrl.href) + ")"
+    );
+  } catch (error) {
+    console.warn("Website background could not be loaded:", error);
+  }
+})();
+
 </script>
 
 
