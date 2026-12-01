@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Prompt Details | Dhramvir Finds</title><meta name="description" content="Explore this AI prompt on Dhramvir Finds. See its details, compatible AI tool and unlock options.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://dhramvirfinds-ai-prompts.github.io/Dhramvir-Finds/prompt.html">
+<meta property="og:type" content="article"><meta property="og:title" content="AI Prompt Details | Dhramvir Finds"><meta property="og:description" content="Explore ready-to-use AI prompts on Dhramvir Finds.">
+<link rel="stylesheet" href="style.css">
+<style>
+.df-prompt-detail{max-width:850px;margin:36px auto;padding:24px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.2);border-radius:20px}
+.df-prompt-detail img{width:100%;max-height:440px;object-fit:cover;border-radius:14px}.df-prompt-detail h1{line-height:1.25}
+.df-prompt-meta{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.df-prompt-meta span{padding:7px 11px;border-radius:20px;background:rgba(127,127,127,.13);font-size:13px}
+.df-prompt-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.df-prompt-actions a{display:inline-block;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700}
+.df-primary{background:#11827f;color:white}.df-secondary{border:1px solid rgba(127,127,127,.35);color:inherit}#df-detail-description{line-height:1.7;white-space:pre-wrap}
+@media(max-width:600px){.df-prompt-detail{margin:18px 12px;padding:17px}}
+</style></head><body>
+<header class="topbar"><a class="brand" href="./" style="text-decoration:none;color:inherit"><div class="logo">DF</div><div><b>Dhramvir Finds</b><small>Viral AI Prompts</small></div></a></header>
+<main><article class="df-prompt-detail"><p id="df-detail-status" role="status">Loading prompt details...</p>
+<div id="df-detail-content" hidden><img id="df-detail-image" alt=""><div class="df-prompt-meta"><span id="df-detail-tool"></span><span id="df-detail-price"></span></div>
+<h1 id="df-detail-title"></h1><p id="df-detail-description"></p><div id="df-detail-video"></div>
+<div class="df-prompt-actions"><a id="df-detail-unlock" class="df-primary" href="./#prompts">Unlock for ₹9</a><a class="df-secondary" href="./#prompts">Explore all prompts</a></div></div></article></main>
+<footer><b>Dhramvir Finds</b><p>Viral AI prompts for creators.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(function(){"use strict";
+const base="https://dhramvirfinds-ai-prompts.github.io/Dhramvir-Finds/";
+const client=window.supabase.createClient("https://vtpwmzwnhlukcxoinhug.supabase.co","sb_publishable_mjQng1XKQsKeiuQuEC2SKg_q5Z-ImzS");
+const id=new URLSearchParams(location.search).get("id"),status=document.getElementById("df-detail-status");
+const meta=(selector,attr,value)=>{let e=document.querySelector(selector);if(!e){e=document.createElement("meta");e.setAttribute(attr,selector.includes("property")?selector.match(/property="([^"]+)/)[1]:selector.match(/name="([^"]+)/)[1]);document.head.appendChild(e)}e.content=value};
+async function init(){if(!id){status.textContent="Prompt ID nahi mila. Catalogue se prompt select karein.";return}
+try{const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"list"}});
+if(error||!Array.isArray(data?.prompts))throw new Error("Prompt details load nahi ho paaye.");
+const p=data.prompts.find(x=>String(x.id)===id);if(!p){status.textContent="Yeh prompt available nahi hai ya publish nahi hai.";return}
+const title=String(p.title||"AI Prompt"),description=String(p.description||"Explore this ready-to-use AI prompt on Dhramvir Finds.");
+document.title=title+" | Dhramvir Finds";meta('meta[name="description"]',"name",(description+" Compatible with "+(p.category||p.ai||"AI tools")+". Unlock for ₹"+(p.price??9)+".").slice(0,300));
+meta('meta[property="og:title"]',"property",document.title);meta('meta[property="og:description"]',"property",description);
+const canonical=base+"prompt.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;
+const img=document.getElementById("df-detail-image");if(p.thumbnail_url){img.src=p.thumbnail_url;img.alt=title}else img.hidden=true;
+document.getElementById("df-detail-tool").textContent="Works with: "+(p.category||p.ai||"AI Tool");
+document.getElementById("df-detail-price").textContent="Price: ₹"+(p.price??9);
+document.getElementById("df-detail-title").textContent=title;document.getElementById("df-detail-description").textContent=description;
+if(p.demo_video_url){const a=document.createElement("a");a.href=p.demo_video_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="▶ Watch demo video";document.getElementById("df-detail-video").appendChild(a)}
+document.getElementById("df-detail-unlock").href="./?unlockPrompt="+encodeURIComponent(title)+"#prompts";
+const ld={"@context":"https://schema.org","@type":"CreativeWork","name":title,"description":description,"url":canonical,"image":p.thumbnail_url||undefined,"creator":{"@type":"Organization","name":"Dhramvir Finds"}};
+const sc=document.createElement("script");sc.type="application/ld+json";sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
+document.getElementById("df-detail-content").hidden=false;status.remove();
+}catch(e){console.error(e);status.textContent="Prompt load nahi hua. Thodi der baad refresh karein."}}
+init();})();
+</script></body></html>
