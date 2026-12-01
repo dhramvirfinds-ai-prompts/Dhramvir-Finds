@@ -1139,3 +1139,24 @@ footer a:hover,
     padding: 13px;
   }
 }
+
+
+/* Admin-selected website background image */
+:root {
+  --df-site-background: none;
+}
+body {
+  background-color: var(--df-background, #f8fafc);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.38)),
+    var(--df-site-background);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+}
