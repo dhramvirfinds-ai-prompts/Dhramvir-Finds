@@ -1,122 +1,178 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dhramvir Finds — Admin</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dhramvir Finds — Admin Panel</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#111827;font-family:Arial,sans-serif;padding:20px}.wrap{max-width:560px;margin:35px auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px #0001}h1{font-size:23px;margin:0 0 8px}p{color:#64748b;font-size:14px;line-height:1.5}label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}input,textarea{width:100%;padding:13px;border:1px solid #d1d5db;border-radius:10px;font:inherit}textarea{min-height:190px;resize:vertical}button{width:100%;border:0;border-radius:11px;background:#111827;color:white;padding:14px;font-size:15px;font-weight:700;margin-top:16px}button:disabled{opacity:.55}#status{margin-top:14px;white-space:pre-wrap;font-size:14px}#form{display:none}.muted{font-size:12px}
-.theme-panel{margin:22px 0;padding:16px;border:1px solid #c7d2fe;border-radius:14px;background:#f8faff}
-.theme-panel h2{font-size:18px;margin:0 0 8px}
-.theme-panel p{margin:7px 0}
-.theme-preview{width:100%;min-height:130px;margin-top:10px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eef2ff center/cover no-repeat;color:#475569;font-size:13px;text-align:center;padding:10px}
-</style></head><body><main class="wrap">
-<h1>🔐 Dhramvir Finds Admin</h1><p>Yahan se naya prompt add karein. Sirf <b>Dhramvirfinds@gmail.com</b> ko publish karne ki permission hai.</p>
-<div id="login"><p>Admin Gmail se login karein:</p><button id="loginBtn">Continue with Google</button></div>
-<div id="form">
-<p id="who"></p>
-
-<section class="theme-panel" aria-labelledby="themeHeading">
-<h2 id="themeHeading">🌄 Website Background Theme</h2>
-<p>Gallery se apni image select karke poori website ka background badlein.</p>
-<label for="backgroundFile">Background Image</label>
-<input id="backgroundFile" type="file" accept="image/*">
-<div id="backgroundPreview" class="theme-preview">Image preview yahan dikhega</div>
-<button id="backgroundUploadBtn" type="button">Upload / Apply Background</button>
-<p class="muted">JPG, PNG ya WEBP image. Maximum 8 MB.</p>
+:root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fb;--card:#fff;--accent:#155eef;--danger:#b42318;--green:#067647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:#101828;color:white;padding:17px 20px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #10182820}
+.head{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#cbd5e1}
+main{max-width:1180px;margin:24px auto;padding:0 16px 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #10182808}
+h1{font-size:23px;margin:0 0 5px}h2{font-size:18px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px;margin:4px 0 14px}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 6px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white;color:var(--ink)}textarea{min-height:170px;resize:vertical}
+button,.button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:white;font-weight:750;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#475467}.danger{background:#b42318}.soft{background:#eef4ff;color:#1849a9}.success{background:#067647}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button{width:auto}.top-actions{display:flex;gap:8px;align-items:center}.top-actions button{width:auto}
+#loginCard{max-width:480px;margin:55px auto}.status{white-space:pre-wrap;padding:10px 12px;border-radius:10px;background:#f8fafc;color:#344054;margin-top:12px;font-size:13px;min-height:20px}.status:empty{display:none}.status.err{background:#fef3f2;color:#b42318}.status.ok{background:#ecfdf3;color:#067647}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{min-width:0}.full{grid-column:1/-1}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:360px}.count{font-size:13px;color:var(--muted);margin-left:auto}
+.prompt-card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:13px;min-width:0;background:white}.thumb{width:100px;height:86px;object-fit:cover;border-radius:10px;background:#eef2f6;flex:0 0 auto}.thumb-placeholder{display:grid;place-items:center;font-size:28px}.prompt-info{min-width:0;flex:1}.prompt-info h3{font-size:15px;margin:0 0 4px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin:3px 0}.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#ecfdf3;color:#067647;font-size:11px;font-weight:800}.pill.off{background:#f2f4f7;color:#475467}.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.card-actions button{padding:8px 10px;font-size:12px}
+.preview{height:130px;border:1px dashed #98a2b3;border-radius:12px;background:#f8fafc center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:13px;margin-top:8px;text-align:center;padding:8px}
+#app{display:none}.small{font-size:12px;color:var(--muted)}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:720px){main{margin:15px auto}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.panel{padding:16px}.head{align-items:flex-start}.brand{font-size:16px}.top-actions button{padding:9px 10px;font-size:12px}.prompt-card{gap:10px}.thumb{width:78px;height:76px}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">🔐 Dhramvir Finds Admin</div><div class="sub">Secure prompt & website management</div></div><div class="top-actions" id="headerActions" style="display:none"><span class="sub" id="adminEmail"></span><button class="secondary" id="logoutBtn">Logout</button></div></div></header>
+<main>
+<section class="panel" id="loginCard">
+<h1>Admin Login</h1><p class="muted">Sirf authorized Admin Gmail ko access milega.</p>
+<button id="loginBtn">Continue with Google</button><div id="loginStatus" class="status" role="status"></div>
 </section>
-
-<label>Prompt ka naam</label><input id="title" maxlength="160" placeholder="Jaise: New Viral Flow AI Prompt">
-<label>Category / AI Tool</label><input id="category" maxlength="80" placeholder="Jaise: Google Flow AI">
-<label>Chhota description (optional)</label><input id="description" maxlength="300" placeholder="Prompt se kya banega?">
-<label>Thumbnail Image Upload (optional)</label><input id="thumbnailFile" type="file" accept="image/*"><p class="muted">JPG, PNG ya WEBP image select karein (maximum 5 MB).</p>
-<label>Demo Video URL (optional)</label><input id="demoVideo" type="url" placeholder="YouTube ya video link">
-<label>Price (₹)</label><input id="price" type="number" min="1" max="100000" value="9">
-<label>Poora Prompt Text</label><textarea id="prompt" maxlength="30000" placeholder="Yahan apna complete prompt paste karein..."></textarea>
-<button id="publishBtn">Publish Prompt</button><button id="logoutBtn" type="button" style="background:#64748b">Logout</button>
-</div><div id="status" role="status"></div>
+<div id="app">
+<section class="panel">
+<div class="section-head"><div><h1>Prompt Management</h1><p class="muted">Naye prompts add karein, details edit karein aur publish/unpublish karein.</p></div><button id="newPromptBtn">＋ Add Prompt</button></div>
+<div class="toolbar"><input id="searchInput" type="search" placeholder="Prompt naam ya category search karein"><select id="filterSelect" style="max-width:180px"><option value="all">All prompts</option><option value="active">Published</option><option value="inactive">Unpublished</option></select><button class="secondary" id="refreshBtn">Refresh</button><span class="count" id="promptCount"></span></div>
+<div id="promptList" class="grid"><div class="empty">Prompts load ho rahe hain...</div></div>
+</section>
+<section class="panel" id="editorPanel">
+<div class="section-head"><div><h2 id="editorHeading">Add New Prompt</h2><p class="muted">Prompt ki information yahan save hogi.</p></div><button class="secondary" id="cancelEditBtn" type="button">Close</button></div>
+<form id="promptForm">
+<input type="hidden" id="promptId">
+<div class="formgrid">
+<div class="field"><label for="title">Prompt Title *</label><input id="title" maxlength="160" required placeholder="New Viral AI Prompt"></div>
+<div class="field"><label for="category">Category / AI Tool *</label><input id="category" maxlength="80" required placeholder="Google Flow AI"></div>
+<div class="field full"><label for="description">Short Description</label><input id="description" maxlength="300" placeholder="Is prompt se kya create hoga?"></div>
+<div class="field"><label for="price">Price (₹) *</label><input id="price" type="number" min="1" max="100000" step="1" value="9" required></div>
+<div class="field"><label for="demoVideo">Demo Video URL</label><input id="demoVideo" type="url" placeholder="https://..."></div>
+<div class="field full"><label for="thumbnailFile">Thumbnail Image</label><input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp"><div id="thumbnailPreview" class="preview">Thumbnail preview</div><p class="small">JPG, PNG, WEBP — maximum 5 MB. Edit karte waqt nayi image na chunne par purani image rahegi.</p></div>
+<div class="field full"><label for="promptText">Complete Prompt Text *</label><textarea id="promptText" maxlength="30000" required placeholder="Yahan complete prompt paste karein..."></textarea><p class="small">Maximum 30,000 characters. Yeh text paid prompt content mein save hota hai.</p></div>
+</div>
+<div class="actions"><button id="savePromptBtn" type="submit">Publish Prompt</button><button class="secondary" id="resetFormBtn" type="button">Clear Form</button></div>
+</form><div id="editorStatus" class="status" role="status"></div>
+</section>
+<section class="panel">
+<h2>🌄 Website Background</h2><p class="muted">Website ka background image update karein.</p>
+<label for="backgroundFile">Choose Background Image</label><input id="backgroundFile" type="file" accept="image/jpeg,image/png,image/webp">
+<div id="backgroundPreview" class="preview">Background preview</div><p class="small">JPG, PNG, WEBP — maximum 8 MB.</p>
+<div class="actions"><button id="backgroundUploadBtn" type="button">Upload / Apply Background</button></div><div id="backgroundStatus" class="status" role="status"></div>
+</section>
+</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(function(){
+"use strict";
 const SUPABASE_URL="https://vtpwmzwnhlukcxoinhug.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_mjQng1XKQsKeiuQuEC2SKg_q5Z-ImzS";
+const ADMIN_EMAIL="dhramvirfinds@gmail.com";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const adminEmail="dhramvirfinds@gmail.com";
 const $=id=>document.getElementById(id);
-function status(message){$("status").textContent=message}
-async function refresh(){
- const {data:{user}}=await client.auth.getUser();
- if(!user){$("login").style.display="block";$("form").style.display="none";return}
- if((user.email||"").toLowerCase()!==adminEmail){$("login").style.display="block";$("form").style.display="none";status("Google se login Gmail: "+(user.email||"email nahi mila")+"\nYeh Admin Gmail se alag hai. Neeche Logout karke sahi Gmail se login karein.");$("login").innerHTML='<p>Galat Gmail se login hai. Pehle Logout karein:</p><button id="wrongLogoutBtn">Logout</button><button id="loginBtn">Continue with Google</button>';$("wrongLogoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};$("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href,prompt:"select_account"}});if(error)status(error.message)};return}
- $("login").style.display="none";$("form").style.display="block";$("who").textContent="Logged in: "+user.email;status("");
+let prompts=[], currentThumbnailUrl="", previewObjectUrl="";
+const setStatus=(id,msg,type="")=>{const el=$(id);el.textContent=msg;el.className="status"+(type?" "+type:"")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showApp(user){$("loginCard").style.display="none";$("app").style.display="block";$("headerActions").style.display="flex";$("adminEmail").textContent=user.email||ADMIN_EMAIL}
+async function callAdmin(body){
+ const {data,error}=await client.functions.invoke("manage-prompts",{body});
+ if(error||data?.error||data?.success===false)throw new Error(data?.error||error?.message||"Request failed");
+ return data;
 }
-$("loginBtn").onclick=async()=>{status("Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)status(error.message)};
+async function refreshAuth(){
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user){$("loginCard").style.display="block";$("app").style.display="none";$("headerActions").style.display="none";return}
+ if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("loginCard").style.display="block";$("app").style.display="none";$("headerActions").style.display="none";$("loginBtn").textContent="Choose Admin Google Account";setStatus("loginStatus","Aap "+(user.email||"unknown")+" se login hain. Logout karke "+ADMIN_EMAIL+" se login karein.","err");return}
+ showApp(user);await loadPrompts();
+}
+$("loginBtn").onclick=async()=>{setStatus("loginStatus","Google login khul raha hai...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href,prompt:"select_account"}});if(error)setStatus("loginStatus",error.message,"err")};
 $("logoutBtn").onclick=async()=>{await client.auth.signOut();location.reload()};
-$("publishBtn").onclick=async()=>{
- const title=$("title").value.trim(),category=$("category").value.trim(),description=$("description").value.trim(),demo_video_url=$("demoVideo").value.trim(),prompt_text=$("prompt").value.trim(),price=Number($("price").value);
- if(!title||!category||!prompt_text){status("Naam, category aur poora prompt bharna zaroori hai.");return}
- const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing...";
- try{
-  let thumbnail_url="";
-  const imageFile=$("thumbnailFile").files[0];
-  if(imageFile){
-   if(!imageFile.type.startsWith("image/")||imageFile.size>5*1024*1024)throw new Error("Image 5 MB se chhoti JPG, PNG ya WEBP honi chahiye.");
-   const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-   const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-   const {error:uploadError}=await client.storage.from("prompt-thumbnails").upload(path,imageFile,{upsert:false,contentType:imageFile.type});
-   if(uploadError)throw new Error("Thumbnail upload nahi hua: "+uploadError.message);
-   thumbnail_url=client.storage.from("prompt-thumbnails").getPublicUrl(path).data.publicUrl;
-  }
-  const {data,error}=await client.functions.invoke("manage-prompts",{body:{action:"create",title,category,description,thumbnail_url,demo_video_url,prompt_text,price}});
-  if(error||!data?.success)throw new Error(data?.error||error?.message||"Prompt publish nahi hua.");
-  status("✓ Prompt publish ho gaya! Ab website par dikhna chahiye.");
-  $("title").value="";$("description").value="";$("thumbnailFile").value="";$("demoVideo").value="";$("prompt").value="";
- }catch(e){
-  let detail=e?.message||"Unknown error";
-  try{if(e?.context){const body=await e.context.clone().text();if(body)detail+=" | Server: "+body.slice(0,1200)}}catch(_){}
-  console.error("Prompt publish diagnostic:",e);
-  status("Error: "+detail);
- }
- finally{btn.disabled=false;btn.textContent="Publish Prompt"}
-};
-$("backgroundFile").addEventListener("change",()=>{
- const file=$("backgroundFile").files[0];
- const preview=$("backgroundPreview");
- if(!file){preview.style.backgroundImage="";preview.textContent="Image preview yahan dikhega";return}
- if(!file.type.startsWith("image/")||file.size>8*1024*1024){
-  $("backgroundFile").value="";
-  preview.style.backgroundImage="";
-  preview.textContent="Image 8 MB se chhoti honi chahiye.";
-  status("Background image 8 MB se chhoti JPG, PNG ya WEBP honi chahiye.");
-  return;
- }
- const reader=new FileReader();
- reader.onload=()=>{preview.style.backgroundImage="url("+JSON.stringify(reader.result)+")";preview.textContent=""};
- reader.readAsDataURL(file);
+client.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
+async function loadPrompts(){
+ $("promptList").innerHTML='<div class="empty">Prompts load ho rahe hain...</div>';
+ try{const data=await callAdmin({action:"admin_list"});prompts=Array.isArray(data.prompts)?data.prompts:[];renderPrompts()}
+ catch(e){$("promptList").innerHTML='<div class="empty">Prompt list load nahi hui.</div>';setStatus("editorStatus","Error: "+e.message,"err")}
+}
+function renderPrompts(){
+ const q=$("searchInput").value.trim().toLowerCase(),filter=$("filterSelect").value;
+ const rows=prompts.filter(p=>(filter==="all"||(filter==="active"&&p.active)||(filter==="inactive"&&!p.active))&&((p.title||"")+" "+(p.category||"")).toLowerCase().includes(q));
+ $("promptCount").textContent=rows.length+" / "+prompts.length+" prompts";
+ if(!rows.length){$("promptList").innerHTML='<div class="empty">Is filter mein koi prompt nahi mila.</div>';return}
+ $("promptList").innerHTML=rows.map(p=>'<article class="prompt-card">'+(p.thumbnail_url?'<img class="thumb" src="'+esc(p.thumbnail_url)+'" alt="">':'<div class="thumb thumb-placeholder">✨</div>')+'<div class="prompt-info"><h3>'+esc(p.title)+'</h3><div class="meta">'+esc(p.category||p.ai||"AI Tool")+' · ₹'+esc(p.price)+'</div><div class="meta">'+esc(p.description||"No description")+'</div><span class="pill '+(p.active?"":"off")+'">'+(p.active?"Published":"Unpublished")+'</span><div class="card-actions"><button class="soft" data-edit="'+esc(p.id)+'">Edit</button><button class="'+(p.active?"secondary":"success")+'" data-toggle="'+esc(p.id)+'" data-active="'+(p.active?"true":"false")+'">'+(p.active?"Unpublish":"Publish")+'</button></div></div></article>').join("");
+}
+$("promptList").addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit]");if(edit){const p=prompts.find(x=>x.id===edit.dataset.edit);if(p)fillForm(p);return}
+ const toggle=e.target.closest("[data-toggle]");if(toggle){const id=toggle.dataset.toggle,active=toggle.dataset.active!=="true";toggle.disabled=true;try{await callAdmin({action:"set_active",id,active});setStatus("editorStatus",active?"Prompt publish ho gaya.":"Prompt unpublish ho gaya.","ok");await loadPrompts()}catch(err){setStatus("editorStatus",err.message,"err");toggle.disabled=false}}
 });
-$("backgroundUploadBtn").onclick=async()=>{
- const file=$("backgroundFile").files[0];
- if(!file){status("Pehle Gallery se background image select karein.");return}
- if(!file.type.startsWith("image/")||file.size>8*1024*1024){status("Image 8 MB se chhoti honi chahiye.");return}
- const btn=$("backgroundUploadBtn");
- btn.disabled=true;btn.textContent="Uploading...";
- try{
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  const path="background-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-  const {error:uploadError}=await client.storage.from("site-backgrounds").upload(path,file,{upsert:false,contentType:file.type});
-  if(uploadError)throw new Error("Image upload nahi hua: "+uploadError.message);
-  const publicUrl=client.storage.from("site-backgrounds").getPublicUrl(path).data.publicUrl;
-  const {error:saveError}=await client.from("site_settings").update({
-   background_url:publicUrl,
-   updated_at:new Date().toISOString()
-  }).eq("id",1);
-
-  if(saveError)throw new Error("Image save nahi hui: "+saveError.message);
-  document.documentElement.style.setProperty("--df-site-background","url("+JSON.stringify(publicUrl)+")");
-  status("✓ Website background update ho gaya! Website refresh karke dekhein.");
- }catch(e){
-  console.error("Background upload error:",e);
-  status("Background update error: "+(e?.message||"Unknown error"));
- }finally{
-  btn.disabled=false;btn.textContent="Upload / Apply Background";
- }
+$("searchInput").oninput=renderPrompts;$("filterSelect").onchange=renderPrompts;$("refreshBtn").onclick=loadPrompts;
+function resetForm(){
+ $("promptForm").reset();$("promptId").value="";$("price").value="9";currentThumbnailUrl="";
+ $("editorHeading").textContent="Add New Prompt";$("savePromptBtn").textContent="Publish Prompt";
+ $("thumbnailPreview").style.backgroundImage="";$("thumbnailPreview").textContent="Thumbnail preview";
+ if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=""}
+ setStatus("editorStatus","");
+}
+function fillForm(p){
+ $("promptId").value=p.id;$("title").value=p.title||"";$("category").value=p.category||p.ai||"";
+ $("description").value=p.description||"";$("price").value=p.price||9;$("demoVideo").value=p.demo_video_url||"";
+ $("promptText").value=p.prompt_text||"";currentThumbnailUrl=p.thumbnail_url||"";
+ $("thumbnailPreview").style.backgroundImage=currentThumbnailUrl?'url("'+currentThumbnailUrl.replace(/["\\]/g,"")+'")':"";
+ $("thumbnailPreview").textContent=currentThumbnailUrl?"":"No thumbnail selected";
+ $("editorHeading").textContent="Edit Prompt";$("savePromptBtn").textContent="Save Changes";
+ $("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("newPromptBtn").onclick=()=>{resetForm();$("editorPanel").scrollIntoView({behavior:"smooth"})};
+$("cancelEditBtn").onclick=resetForm;$("resetFormBtn").onclick=resetForm;
+$("thumbnailFile").onchange=()=>{
+ const file=$("thumbnailFile").files[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("thumbnailFile").value="";setStatus("editorStatus","JPG, PNG ya WEBP image 5 MB se chhoti honi chahiye.","err");return}
+ if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
+ previewObjectUrl=URL.createObjectURL(file);$("thumbnailPreview").style.backgroundImage='url("'+previewObjectUrl+'")';$("thumbnailPreview").textContent="";
 };
-client.auth.onAuthStateChange(()=>{setTimeout(refresh,0)});
-refresh();
-</script></body></html>
+async function uploadImage(bucket,file,maxSize){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>maxSize)throw new Error("Image format/size valid nahi hai.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const path=Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ const {error}=await client.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw new Error("Image upload nahi hui: "+error.message);
+ return client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+$("promptForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("savePromptBtn");btn.disabled=true;
+ const id=$("promptId").value;
+ try{
+  const title=$("title").value.trim(),category=$("category").value.trim(),prompt_text=$("promptText").value.trim(),price=Number($("price").value);
+  if(!title||!category||!prompt_text)throw new Error("Title, Category aur Complete Prompt Text zaroor bharein.");
+  if(!Number.isInteger(price)||price<1)throw new Error("Price kam se kam ₹1 aur poore number mein hona chahiye.");
+  let thumbnail_url=currentThumbnailUrl;const file=$("thumbnailFile").files[0];if(file)thumbnail_url=await uploadImage("prompt-thumbnails",file,5*1024*1024);
+  const body={action:id?"update":"create",id:id||undefined,title,category,description:$("description").value.trim(),price,thumbnail_url,demo_video_url:$("demoVideo").value.trim(),prompt_text};
+  const result=await callAdmin(body);
+  setStatus("editorStatus",id?"✓ Prompt update ho gaya.":"✓ Naya prompt publish ho gaya.","ok");
+  resetForm();await loadPrompts();
+ }catch(err){setStatus("editorStatus","Error: "+err.message,"err")}
+ finally{btn.disabled=false;btn.textContent=$("promptId").value?"Save Changes":"Publish Prompt"}
+};
+$("backgroundFile").onchange=()=>{
+ const file=$("backgroundFile").files[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){$("backgroundFile").value="";setStatus("backgroundStatus","JPG, PNG ya WEBP image 8 MB se chhoti honi chahiye.","err");return}
+ if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
+ previewObjectUrl=URL.createObjectURL(file);$("backgroundPreview").style.backgroundImage='url("'+previewObjectUrl+'")';$("backgroundPreview").textContent="";
+};
+$("backgroundUploadBtn").onclick=async()=>{
+ const file=$("backgroundFile").files[0];if(!file){setStatus("backgroundStatus","Pehle background image select karein.","err");return}
+ const btn=$("backgroundUploadBtn");btn.disabled=true;
+ try{
+  const url=await uploadImage("site-backgrounds",file,8*1024*1024);
+  const {error}=await client.from("site_settings").update({background_url:url,updated_at:new Date().toISOString()}).eq("id",1);
+  if(error)throw new Error("Image save nahi hui: "+error.message);
+  document.documentElement.style.setProperty("--df-site-background",'url("'+url+'")');
+  setStatus("backgroundStatus","✓ Website background update ho gaya. Website refresh karke dekhein.","ok");
+ }catch(err){setStatus("backgroundStatus","Background update error: "+err.message,"err")}
+ finally{btn.disabled=false}
+};
+refreshAuth();
+})();
+</script>
+</body>
+</html>
