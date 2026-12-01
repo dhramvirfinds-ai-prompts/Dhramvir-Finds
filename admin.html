@@ -105,7 +105,7 @@ $("backgroundUploadBtn").onclick=async()=>{
   const {error:saveError}=await client.from("site_settings").update({
    background_url:publicUrl,
    updated_at:new Date().toISOString()
-  }).eq("site_name","Dhramvir Finds");
+  }).eq("id",1);
 
   if(saveError)throw new Error("Image save nahi hui: "+saveError.message);
   document.documentElement.style.setProperty("--df-site-background","url("+JSON.stringify(publicUrl)+")");
