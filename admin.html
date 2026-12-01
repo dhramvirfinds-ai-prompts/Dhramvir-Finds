@@ -102,11 +102,11 @@ $("backgroundUploadBtn").onclick=async()=>{
   const {error:uploadError}=await client.storage.from("site-backgrounds").upload(path,file,{upsert:false,contentType:file.type});
   if(uploadError)throw new Error("Image upload nahi hua: "+uploadError.message);
   const publicUrl=client.storage.from("site-backgrounds").getPublicUrl(path).data.publicUrl;
-  const {error:saveError}=await client.from("site_settings").upsert({
-   setting_key:"background_image_url",
-   setting_value:publicUrl,
+  const {error:saveError}=await client.from("site_settings").update({
+   background_url:publicUrl,
    updated_at:new Date().toISOString()
-  },{onConflict:"setting_key"});
+  });
+
   if(saveError)throw new Error("Image save nahi hui: "+saveError.message);
   document.documentElement.style.setProperty("--df-site-background","url("+JSON.stringify(publicUrl)+")");
   status("✓ Website background update ho gaya! Website refresh karke dekhein.");
