@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Prompt Details | Dhramvir Finds</title><meta name="description" content="Explore this AI prompt on Dhramvir Finds. See its details, compatible AI tool and unlock options.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://dhramvirfinds-ai-prompts.github.io/Dhramvir-Finds/prompt.html">
-<meta property="og:type" content="article"><meta property="og:title" content="AI Prompt Details | Dhramvir Finds"><meta property="og:description" content="Explore ready-to-use AI prompts on Dhramvir Finds.">
+<meta property="og:type" content="article"><meta property="og:title" content="AI Prompt Details | Dhramvir Finds"><meta property="og:description" content="Explore ready-to-use AI prompts on Dhramvir Finds."><meta property="og:url" content="https://dhramvirfinds-ai-prompts.github.io/Dhramvir-Finds/prompt.html">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AI Prompt Details | Dhramvir Finds"><meta name="twitter:description" content="Explore ready-to-use AI prompts on Dhramvir Finds.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="theme-color" content="#111827">
 <link rel="stylesheet" href="style.css">
 <style>
 .df-prompt-detail{max-width:850px;margin:36px auto;padding:24px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.2);border-radius:20px}
@@ -30,7 +32,7 @@ if(error||!Array.isArray(data?.prompts))throw new Error("Prompt details load nah
 const p=data.prompts.find(x=>String(x.id)===id);if(!p){status.textContent="Yeh prompt available nahi hai ya publish nahi hai.";return}
 const title=String(p.title||"AI Prompt"),description=String(p.description||"Explore this ready-to-use AI prompt on Dhramvir Finds.");
 document.title=title+" | Dhramvir Finds";meta('meta[name="description"]',"name",(description+" Compatible with "+(p.category||p.ai||"AI tools")+". Unlock for ₹"+(p.price??9)+".").slice(0,300));
-meta('meta[property="og:title"]',"property",document.title);meta('meta[property="og:description"]',"property",description);
+meta('meta[property="og:title"]',"property",document.title);meta('meta[property="og:description"]',"property",description);meta('meta[property="og:url"]',"property",canonical);meta('meta[name="twitter:title"]',"name",document.title);meta('meta[name="twitter:description"]',"name",description);
 const canonical=base+"prompt.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;
 const img=document.getElementById("df-detail-image");if(p.thumbnail_url){img.src=p.thumbnail_url;img.alt=title}else img.hidden=true;
 document.getElementById("df-detail-tool").textContent="Works with: "+(p.category||p.ai||"AI Tool");
