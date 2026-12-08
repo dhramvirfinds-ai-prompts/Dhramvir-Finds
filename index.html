@@ -2625,7 +2625,13 @@ document.addEventListener(
           loginModal.style.display = "flex";
           return;
         }
-        openContent("🔓 My Unlocked Prompts", `<div class="df-empty-purchases"><div class="df-empty-purchases-icon">⏳</div><h3>Loading unlocked prompts...</h3></div>`);
+        openContent("🔓 My Unlocked Prompts", `<div class="df-empty-purchases"><div class="df-empty-purchases-icon">⏳</div><h3>Checking payments and loading unlocked prompts...</h3></div>`);
+        // Recover captured Razorpay payments if browser verification was interrupted.
+        try {
+          const { data: recovery, error: recoveryError } = await supabaseClient.functions.invoke("recover-pending-purchases", { body: {} });
+          if (recoveryError) console.warn("Pending payment recovery check:", recoveryError);
+          else console.info("Pending payment recovery:", recovery);
+        } catch (recoveryError) { console.warn("Pending payment recovery request failed:", recoveryError); }
         const { data: purchases, error } = await supabaseClient
           .from("purchases")
           .select("prompt_id,amount,currency,status,created_at,prompts(title,category)")
