@@ -32,9 +32,10 @@ try{const {data,error}=await client.functions.invoke("manage-prompts",{body:{act
 if(error||!Array.isArray(data?.prompts))throw new Error("Prompt details load nahi ho paaye.");
 const p=data.prompts.find(x=>String(x.id)===id);if(!p){status.textContent="Yeh prompt available nahi hai ya publish nahi hai.";return}
 const title=String(p.title||"AI Prompt"),description=String(p.description||"Explore this ready-to-use AI prompt on Dhramvir Finds.");
+const canonical=base+"prompt.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;
 document.title=title+" | Dhramvir Finds";meta('meta[name="description"]',"name",(description+" Compatible with "+(p.category||p.ai||"AI tools")+". Unlock for ₹"+(p.price??9)+".").slice(0,300));
 meta('meta[property="og:title"]',"property",document.title);meta('meta[property="og:description"]',"property",description);meta('meta[property="og:url"]',"property",canonical);meta('meta[name="twitter:title"]',"name",document.title);meta('meta[name="twitter:description"]',"name",description);
-const canonical=base+"prompt.html?id="+encodeURIComponent(id);document.querySelector('link[rel="canonical"]').href=canonical;
+
 const img=document.getElementById("df-detail-image");if(p.thumbnail_url){img.src=p.thumbnail_url;img.alt=title}else img.hidden=true;
 document.getElementById("df-detail-tool").textContent="Works with: "+(p.category||p.ai||"AI Tool");
 document.getElementById("df-detail-price").textContent="Price: ₹"+(p.price??9);
