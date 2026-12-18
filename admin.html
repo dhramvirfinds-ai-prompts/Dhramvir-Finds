@@ -50,6 +50,17 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#475467}.danger{ba
 <div class="field"><label for="demoVideo">Demo Video URL</label><input id="demoVideo" type="url" placeholder="https://..."></div>
 <div class="field full"><label for="thumbnailFile">Thumbnail Image</label><input id="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp"><div id="thumbnailPreview" class="preview">Thumbnail preview</div><p class="small">JPG, PNG, WEBP — maximum 5 MB. Edit karte waqt nayi image na chunne par purani image rahegi.</p></div>
 <div class="field full"><label for="promptText">Complete Prompt Text *</label><textarea id="promptText" maxlength="30000" required placeholder="Yahan complete prompt paste karein..."></textarea><p class="small">Maximum 30,000 characters. Yeh text paid prompt content mein save hota hai.</p></div>
+<div class="field full" style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px">
+<h3 style="margin:0 0 4px;font-size:15px">🔎 SEO Settings (Optional)</h3>
+<p class="small">Har prompt ke liye search title, description aur keywords. Khali chhodne par existing website behaviour par koi asar nahi hoga.</p>
+<div class="formgrid">
+<div class="field full"><label for="seoTitle">SEO Title</label><input id="seoTitle" maxlength="160" placeholder="Google Search mein dikhne wala title"></div>
+<div class="field full"><label for="seoDescription">Meta Description</label><textarea id="seoDescription" maxlength="320" style="min-height:85px" placeholder="Is prompt ka short search description (maximum 320 characters)"></textarea></div>
+<div class="field"><label for="focusKeyword">Focus Keyword</label><input id="focusKeyword" maxlength="100" placeholder="Main search keyword"></div>
+<div class="field"><label for="relatedKeywords">Related Keywords</label><input id="relatedKeywords" maxlength="500" placeholder="keyword 1, keyword 2, keyword 3"></div>
+<div class="field full"><label for="canonicalUrl">Canonical URL</label><input id="canonicalUrl" type="url" maxlength="2000" placeholder="https://dhramvirfinds-ai-prompts.github.io/..."></div>
+</div>
+</div>
 </div>
 <div class="actions"><button id="savePromptBtn" type="submit">Publish Prompt</button><button class="secondary" id="resetFormBtn" type="button">Clear Form</button></div>
 </form><div id="editorStatus" class="status" role="status"></div>
@@ -108,6 +119,7 @@ $("promptList").addEventListener("click",async e=>{
 $("searchInput").oninput=renderPrompts;$("filterSelect").onchange=renderPrompts;$("refreshBtn").onclick=loadPrompts;
 function resetForm(){
  $("promptForm").reset();$("promptId").value="";$("price").value="9";currentThumbnailUrl="";
+ $("seoTitle").value="";$("seoDescription").value="";$("focusKeyword").value="";$("relatedKeywords").value="";$("canonicalUrl").value="";
  $("editorHeading").textContent="Add New Prompt";$("savePromptBtn").textContent="Publish Prompt";
  $("thumbnailPreview").style.backgroundImage="";$("thumbnailPreview").textContent="Thumbnail preview";
  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=""}
@@ -116,7 +128,10 @@ function resetForm(){
 function fillForm(p){
  $("promptId").value=p.id;$("title").value=p.title||"";$("category").value=p.category||p.ai||"";
  $("description").value=p.description||"";$("price").value=p.price||9;$("demoVideo").value=p.demo_video_url||"";
- $("promptText").value=p.prompt_text||"";currentThumbnailUrl=p.thumbnail_url||"";
+ $("promptText").value=p.prompt_text||"";
+ $("seoTitle").value=p.seo_title||"";$("seoDescription").value=p.seo_description||"";
+ $("focusKeyword").value=p.focus_keyword||"";$("relatedKeywords").value=p.related_keywords||"";
+ $("canonicalUrl").value=p.canonical_url||"";currentThumbnailUrl=p.thumbnail_url||"";
  $("thumbnailPreview").style.backgroundImage=currentThumbnailUrl?'url("'+currentThumbnailUrl.replace(/["\\]/g,"")+'")':"";
  $("thumbnailPreview").textContent=currentThumbnailUrl?"":"No thumbnail selected";
  $("editorHeading").textContent="Edit Prompt";$("savePromptBtn").textContent="Save Changes";
@@ -146,7 +161,8 @@ $("promptForm").onsubmit=async e=>{
   if(!title||!category||!prompt_text)throw new Error("Title, Category aur Complete Prompt Text zaroor bharein.");
   if(!Number.isInteger(price)||price<1)throw new Error("Price kam se kam ₹1 aur poore number mein hona chahiye.");
   let thumbnail_url=currentThumbnailUrl;const file=$("thumbnailFile").files[0];if(file)thumbnail_url=await uploadImage("prompt-thumbnails",file,5*1024*1024);
-  const body={action:id?"update":"create",id:id||undefined,title,category,description:$("description").value.trim(),price,thumbnail_url,demo_video_url:$("demoVideo").value.trim(),prompt_text};
+  const body={action:id?"update":"create",id:id||undefined,title,category,description:$("description").value.trim(),price,thumbnail_url,demo_video_url:$("demoVideo").value.trim(),prompt_text,
+   seo_title:$("seoTitle").value.trim(),seo_description:$("seoDescription").value.trim(),focus_keyword:$("focusKeyword").value.trim(),related_keywords:$("relatedKeywords").value.trim(),canonical_url:$("canonicalUrl").value.trim()};
   const result=await callAdmin(body);
   setStatus("editorStatus",id?"✓ Prompt update ho gaya.":"✓ Naya prompt publish ho gaya.","ok");
   resetForm();await loadPrompts();
